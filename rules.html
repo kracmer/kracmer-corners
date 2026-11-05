@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!--
+    Kracmer Corners — https://naseherna.cz
+    Copyright (c) 2026 Vladimír Kráčmer
+    Free to use while it stays free for the people who play it, and while the
+    name and the link above stay visible in the running game. Paid use needs
+    an agreement. Full terms: the LICENSE file that came with this code.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kracmer Corners – rules and how to play</title>
+<meta name="description" content="Rules of Kracmer Corners: put a picture back together from square tiles so that four matching colours meet at every crossing. Placing, rotating, swapping, your own picture, and the controls on phone, tablet and computer.">
+<meta name="theme-color" content="#323533">
+<link rel="stylesheet" href="style.css">
+<style>
+    html, body { overflow: visible; height: auto; min-height: 0; overscroll-behavior: auto; background: #fff; -webkit-user-select: text; user-select: text; }
+    .pravidla { max-width: 760px; margin: 0 auto; padding: 12px 16px 40px; line-height: 1.6; font-size: 16px; color: #222; }
+    .pravidla-lista { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pravidla h1 { font-size: 28px; margin: 12px 0 4px; }
+    .pravidla .podtitul { color: #555; margin: 0 0 18px; }
+    .pravidla h2 { font-size: 20px; margin: 28px 0 8px; padding-top: 10px; border-top: 1px solid #e3e3e3; }
+    .pravidla h3 { font-size: 16px; margin: 16px 0 4px; }
+    .pravidla p, .pravidla li { margin: 0 0 10px; }
+    .pravidla ul, .pravidla ol { padding-left: 22px; margin: 0 0 12px; }
+    .pravidla .popisek-obr { text-align: center; font-size: 13px; color: #666; margin-bottom: 14px; }
+    .pravidla table { border-collapse: collapse; margin: 8px 0 14px; font-size: 15px; }
+    .pravidla th, .pravidla td { border: 1px solid #ccc; padding: 5px 12px; text-align: center; }
+    .pravidla th { background: #f2f2f2; }
+    .pravidla .kratce { background: #fdf6d8; border: 1px solid #e8dca0; border-radius: 8px; padding: 10px 14px; margin: 0 0 18px; }
+    .pravidla .kratce p { margin: 0; }
+    .pravidla .spustit { display: flex; justify-content: center; margin: 30px 0 0; }
+    .pravidla .spustit .tlacitko { text-decoration: none; padding: 12px 26px; font-size: 16px; background: #8fd9bb; border-color: #5fb997; color: #1a1a1a; }
+    .pravidla kbd { border: 1px solid #aaa; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 13px; background: #f7f7f7; }
+    /* ukázka čtyř destiček, které se potkávají v jednom bodě */
+    .ukazka-rohu { display: flex; justify-content: center; margin: 14px 0 6px; }
+    .ukazka-rohu svg { width: 100%; max-width: 280px; height: auto; }
+</style>
+</head>
+<body>
+<main class="pravidla">
+
+    <div class="pravidla-lista">
+        <a href="index.html" class="tlacitko" style="text-decoration:none">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Play</span>
+        </a>
+    </div>
+
+    <h1>Kracmer Corners</h1>
+    <p class="podtitul">A picture puzzle with colour-matching corners · rules and how to play · 1 player · board 4 × 4 to 8 × 8 · from a few minutes to half an hour</p>
+
+    <div class="kratce">
+        <p><b>In short:</b> a picture is cut into square tiles and shuffled. Put it back together. The coloured quarter-circles in the corners tell you what belongs where: wherever four tiles meet, all four must have the same colour at that point – and the quarter-circles add up to one full circle.</p>
+    </div>
+
+    <h2>What the game is about</h2>
+    <p>Kracmer Corners is a quiet puzzle for one player. Sooner or later you will always finish the picture, so the only thing to achieve is finishing it in as little time as possible. But no limit is counting down and nobody is chasing you. It differs from an ordinary jigsaw in two ways: the tiles are all identical squares with no interlocking tabs, so you can put any tile anywhere, and each one can be turned into four positions. That would make searching by picture alone needlessly hard, which is why every tile carries coloured marks in its corners that have to match its neighbours.</p>
+    <p>There is still only one correct answer – the one that recreates the original picture. The coloured corners are not the goal but a hint: they show you that a tile belongs next to its neighbours even when you cannot tell anything from the picture. That is exactly why the game works even where the picture is largely plain – sky, grass, a wall.</p>
+
+    <h2>How the coloured corners work</h2>
+    <p>Each tile has a coloured mark in each of its four corners. The game always uses <b>four colours</b> – red, blue, green and yellow. The colours are not invented for each tile separately: the whole board has a grid of points underneath it, and every tile takes the four points that surround it. That is why four corners of the same colour meet at every inner crossing and together form a full circle.</p>
+    <div class="ukazka-rohu">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Four tiles meet at one point and their quarter-circles form a single green circle">
+            <rect x="2" y="2" width="94" height="94" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+            <rect x="104" y="2" width="94" height="94" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+            <rect x="2" y="104" width="94" height="94" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+            <rect x="104" y="104" width="94" height="94" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+            <!-- čtyři rohy, které se potkávají uprostřed, jsou všechny zelené -->
+            <path d="M96 96 L66 96 A30 30 0 0 1 96 66 Z" fill="#AAFF00"/>
+            <path d="M104 96 L104 66 A30 30 0 0 1 134 96 Z" fill="#AAFF00"/>
+            <path d="M96 104 L96 134 A30 30 0 0 1 66 104 Z" fill="#AAFF00"/>
+            <path d="M104 104 L134 104 A30 30 0 0 1 104 134 Z" fill="#AAFF00"/>
+            <!-- vnější rohy mají jiné barvy -->
+            <path d="M2 2 L32 2 A30 30 0 0 1 2 32 Z" fill="#C00D1E"/>
+            <path d="M198 2 L198 32 A30 30 0 0 1 168 2 Z" fill="#f0c020"/>
+            <path d="M2 198 L2 168 A30 30 0 0 1 32 198 Z" fill="#0096FF"/>
+            <path d="M198 198 L168 198 A30 30 0 0 1 198 168 Z" fill="#C00D1E"/>
+        </svg>
+    </div>
+    <p class="popisek-obr">Four tiles side by side: where they touch, all of them have the same colour.</p>
+    <p>At the edge of the board no circle is completed – there the corner stays a lone quarter. That is something you can play on: the tiles that belong in the corners of the picture are the ones with two lonely quarter-circles.</p>
+    <p>The game tries to make sure no two tiles look alike, not even after rotation. On large boards that is not always possible – then twins are allowed, but it makes no difference to the answer being unique, because the picture decides that.</p>
+
+    <h2>How a game goes</h2>
+    <ol>
+        <li><b>Settings.</b> The game opens with the Settings window. You choose the width and the height of the board and the picture. Press <b>OK</b> and the tiles are cut, shuffled, turned at random and stacked in the tray.</li>
+        <li><b>Placing.</b> Drag a tile from the tray onto an empty square. You can also do it in two steps: tap the tile to select it, then tap a square to place it. Putting it back in the tray works the same way.</li>
+        <li><b>Rotating.</b> Tap a tile lying on the board to turn it 90° clockwise. Hold it instead of tapping and it turns anticlockwise – and for as long as you hold it, it keeps turning another 90° roughly every second, so you can let it spin and release it at the right angle. Rotations are counted separately from moves.</li>
+        <li><b>Swapping.</b> When you drop a tile on an occupied square, the tile that was there goes back exactly where the new one came from – to its square, or to its slot in the tray. Nothing is ever lost.</li>
+        <li><b>Done.</b> As soon as the picture is right, the game notices by itself and shows a window with your time and the number of moves and rotations. From there you can carry on with the same board or a bigger one.</li>
+    </ol>
+    <p>The clock starts with your first move, not when you open the page. It stops while you pause and every time you open Settings or Help, so there is never any need to rush.</p>
+
+    <h2>Pictures</h2>
+    <p>There are five drawn pictures to choose from – <b>Landscape</b>, <b>City</b>, <b>Sea</b>, <b>Balloons</b> and <b>Circles</b>. They are not loaded from files but drawn in the browser itself, in the aspect ratio of the board you chose. So whether you play on a square, in landscape or in portrait, the picture is never stretched.</p>
+    <p>The last choice in the list is <b>My own picture</b>. Pick a photo from your phone or your computer and the game offers you a crop in the aspect ratio of the board; drag the frame to move it and use the slider to change its size. The preview shows the grid, so you know straight away where the seams between the tiles will run. The game presets the width and height of the board to match the shape of your photo, and you can change them afterwards.</p>
+    <p><b>Your photo stays with you.</b> The file is only read by the browser on your own device. Nothing is uploaded and there is no server involved at all.</p>
+    <p>After dealing, the game estimates how many tiles look alike – with photos that have a large area of sky or white wall there are often many, and solving is then easier. If there are too many, it says so under the board; it is worth either making the board smaller or picking a picture with more detail.</p>
+
+    <h2>Controls</h2>
+    <h3>The game buttons</h3>
+    <ul>
+        <li><b>Peek</b> – for as long as you hold the button, the original picture shows through underneath the tiles. Let go and it disappears. Handy when you are not sure where a tile belongs.</li>
+        <li><b>Picture</b> – changes what the tiles show: <b>Picture</b>, <b>Marks</b> (the coloured corners only, no picture) or <b>Both</b>. Marks only is the hardest, because you are solving completely blind.</li>
+        <li><b>Row / Grid</b> – changes the shape of the tray. More on that below.</li>
+    </ul>
+    <h3>The tray</h3>
+    <p>In <b>landscape</b> the tray stands to the right of the board and every tile is visible at once. In <b>portrait</b> the tray is under the board and has two shapes:</p>
+    <ul>
+        <li><b>Grid</b> – the slots fold into rows and shrink so that all the tiles are visible at once.</li>
+        <li><b>Row</b> – all the tiles stand side by side in a single strip, but they are bigger. You scroll the strip by <b>dragging a tile sideways</b>; dragging upwards picks the tile up as usual. The board gains more room this way.</li>
+    </ul>
+    <h3>On a computer</h3>
+    <p>Everything is done with the mouse: dragging, clicking and holding. <b>Pause:</b> <kbd>Space</kbd> or <kbd>P</kbd>.</p>
+    <h3>On a tablet or a phone</h3>
+    <p>Dragging with a finger works just like a mouse. If you find the tiles awkward to drag, use two taps instead – one on the tile, one on the square.</p>
+    <p><b>Full screen.</b> The square button with four corners among the bottom buttons hides the browser bar and stretches the game across the whole display. A second tap brings the bar back. On iPhone the browser cannot do this, so the button does not appear at all; adding the game to your home screen helps instead.</p>
+
+    <h2>Settings</h2>
+    <ul>
+        <li><b>Board size</b> – width and height separately, 4, 6 or 8. So the board does not have to be square: anything from 4 × 4 (16 tiles) to 8 × 8 (64 tiles).</li>
+        <li><b>Size of the corner marks</b> – the slider changes how big the coloured marks in the tile corners are, from small dots to large ones that almost touch. The preview beside the slider shows how four quarter-circles at one crossing add up to a full circle.</li>
+        <li><b>Picture</b> – one of the five drawn ones, or your own file with a crop. Your own file can also be picked with the folder button beside the list.</li>
+    </ul>
+    <p>The choices take effect when you press <b>OK</b>. If you changed the board size or the picture, the tiles are dealt again; if you only changed the size of the corner marks, the game you were playing carries on exactly where you left it. The game remembers your settings for next time; your own photo is not stored, so you pick that again.</p>
+    <table>
+        <tr><th>Board</th><th>Tiles</th><th>Roughly how long it takes</th></tr>
+        <tr><td>4 × 4</td><td>16</td><td>a few minutes</td></tr>
+        <tr><td>6 × 4</td><td>24</td><td>a break after work</td></tr>
+        <tr><td>6 × 6</td><td>36</td><td>an evening with a cup of tea</td></tr>
+        <tr><td>8 × 6</td><td>48</td><td>now it is hard work</td></tr>
+        <tr><td>8 × 8</td><td>64</td><td>for the persistent</td></tr>
+    </table>
+
+    <h2>Tips and tactics</h2>
+    <ul>
+        <li><b>Start from the corners and the edges.</b> Tiles from the edge of the board have coloured corners with nothing to join up to – they are easy to spot and the board gets its shape at once.</li>
+        <li><b>The eye-catching bits first.</b> A house, the sun, a boat, a sign. Place whatever you can see at a glance first; plain sky can wait.</li>
+        <li><b>Then follow the colours.</b> Once a few tiles are standing, every empty square around them has its corner colours decided. Look for the tile that has them – and remember you can turn it.</li>
+        <li><b>Use Peek as little as you can.</b> It is a crutch. The less you use it, the better your time.</li>
+        <li><b>Want a harder game?</b> Switch the display to <b>Marks</b>. The picture disappears and you solve by colours alone – and there is still exactly one correct answer.</li>
+    </ul>
+
+    <h2>Questions people ask</h2>
+    <h3>Does the game always have an answer?</h3>
+    <p>Yes. The board is made by cutting up a finished picture and shuffling it, so the way back always exists. The corner colours are worked out from the grid under the board, so in the correct arrangement they match automatically.</p>
+    <h3>Can the colours match and the picture still not be done?</h3>
+    <p>They can. The colours are a hint, not a proof. The game only accepts a finished picture – and it recognises one even when you swap two tiles that look identical, because the result looks exactly the same.</p>
+    <h3>I have lost a tile, what now?</h3>
+    <p>You have not. Every tile is either on the board or in the tray – above the tray you can see how many are left. When you put a tile on an occupied square, the tile that was there goes back where the new one came from.</p>
+    <h3>Why has the clock stopped?</h3>
+    <p>The clock stops while you pause, while the Settings or Help window is open, and also when you switch to another app or the display goes dark. There is no point in it running for nothing.</p>
+    <h3>Is my photo sent anywhere?</h3>
+    <p>No. Your own picture is only read by the browser on your device. It is not sent to any server and it is not stored anywhere.</p>
+    <h3>Can Kracmer Corners be played against someone?</h3>
+    <p>No, it is a game for one player.</p>
+
+    <div class="spustit">
+        <a href="index.html" class="tlacitko">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Play</span>
+        </a>
+    </div>
+
+    <h2>About</h2>
+    <p>Kracmer Corners is a free game by Vladimír Kráčmer. The Czech original, called
+       <i>Kráčmerohy</i>, lives together with a dozen other games at
+       <a href="https://naseherna.cz" target="_blank" rel="noopener">naseherna.cz</a>.
+       You are welcome to put this game on your own site for free as long as it stays
+       free for the people who play it — see the license that came with the code.</p>
+
+</main>
+</body>
+</html>

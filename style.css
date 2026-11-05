@@ -1,0 +1,456 @@
+/* Kracmer Corners — https://naseherna.cz
+   Copyright (c) 2026 Vladimír Kráčmer
+   Free to use while it stays free for the people who play it, and while the
+   name and the link above stay visible in the running game. Paid use needs an
+   agreement. Full terms: the LICENSE file that came with this code. */
+
+/* --- KRACMER CORNERS - vzhled, samostatná anglická verze ---
+   Stejné jako styl.css na naseherna.cz, jen bez prvků, které se v samostatné
+   verzi nepoužívají (přihlášení, Přispěj, hodnocení) a s dodanými pravidly
+   pro okno po dohrání, která na webu byla ve spolecne/zaver.css. */
+* { box-sizing: border-box; }
+:root {
+    /* Čtyři barvy rohů. Modrá a zelená se na malých kolečkách pletly: tmavá
+       modrá splývala s černou a zelená s ní. 22. 10. 2026 je autor vyměnil za
+       svítivé odstíny - jasně modrou a jasně zelenou. Stejné barvy jsou i na
+       stránce s pravidly (ukázka čtyř destiček v jednom křížení), takže při
+       změně je potřeba sáhnout i tam. Pátá barva (fialová) se zrušila, hraje
+       se vždy se čtyřmi. */
+    --b1: #C00D1E;          /* roh 1 - červená */
+    --b2: #0096FF;          /* roh 2 - jasně modrá */
+    --b3: #AAFF00;          /* roh 3 - jasně zelená */
+    --b4: #f0c020;          /* roh 4 - žlutá */
+    --tmava: #1a1a1a;
+    --slot: 56px;           /* velikost okénka v zásobníku, dopočítává JS */
+}
+html, body { overscroll-behavior: none; height: 100%; overflow: hidden; background: #323533; }
+body {
+    /* Roboto se nepřibaluje jako soubor - když ho zařízení má (Android,
+       Chrome), použije se, jinak se vezme systémové písmo. */
+    font-family: Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    margin: 0; color: #222;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
+#stranka {
+    display: grid; gap: 8px 24px; padding: 10px; margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "lista" "stav" "deska" "zasobnik" "spodek";
+    max-width: 760px;
+}
+/* na výšku: plocha uprostřed volného místa, pod ní zásobník, tlačítka dole u palce */
+body:not(.na-sirku) #stranka { min-height: 100%; grid-template-rows: auto auto 1fr auto auto; }
+body:not(.na-sirku) #deska-obal { align-self: center; justify-self: center; }
+body:not(.na-sirku) #spodek { align-self: end; }
+
+#horni-lista { grid-area: lista; display: flex; flex-direction: row; align-items: center; gap: 6px; min-width: 0; }
+#stav-blok { grid-area: stav; }
+#deska-obal { grid-area: deska; position: relative; min-width: 0; }
+#zasobnik-blok { grid-area: zasobnik; min-width: 0; display: flex; flex-direction: column; }
+#spodek { grid-area: spodek; }
+
+/* Na šířku stojí vlevo jen hrací plocha přes celou výšku a vpravo je všechno
+   ostatní - a tam je i zásobník, kde zbývá nejvíc místa. Proto se destičky
+   vejdou všechny najednou a přepínač Do řady tam není potřeba. (22. 10. 2026) */
+body.na-sirku #stranka {
+    max-width: none; width: fit-content; min-height: 100%;
+    grid-template-columns: var(--deska-sirka, 600px) var(--pravy-sloupec, 380px);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "deska lista" "deska stav" "deska zasobnik" "deska spodek";
+    align-items: start;
+}
+/* zmenšená plocha se drží uprostřed výšky, ne nahoře u kraje.
+   POZOR: justify-self tady být nesmí - obal by přestal dostávat šířku
+   sloupce mřížky a zásobník (width: 100 %) by se smrskl na nic. */
+body.na-sirku #deska-obal { align-self: center; }
+body.na-sirku #zasobnik-blok { align-self: start; min-height: 0; }
+body.na-sirku #spodek { align-self: end; }
+/* na šířku se destičky do řady nedávají, je tam na ně dost místa */
+body.na-sirku #btn-zasobnik { display: none; }
+
+/* --- horní lišta --- */
+.chip {
+    display: flex; align-items: center; gap: 6px; background: #f5f5f5; border: 1px solid #b5b5b5;
+    border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: bold; color: #333;
+    text-decoration: none; cursor: pointer; white-space: nowrap; font-family: inherit;
+}
+.ico { width: 16px; height: 16px; stroke: #3a72a8; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+/* Název hry: modrá destička, do které se neklepe (modrá na webu nikdy
+   neznamená tlačítko). Dlouhý název se zkrátí třemi tečkami. */
+#nazev-hry {
+    display: flex; align-items: center; min-width: 0; flex: 0 1 auto;
+    padding: 6px 9px; background: #dceafa; color: #1b2a52;
+    border: 1px solid #b5b5b5; border-radius: 6px;
+    font-size: 13px; font-weight: bold; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+#horni-lista > .chip { flex-shrink: 0; }
+#chip-pravidla { margin-left: auto; }
+@media (max-width: 420px) {
+    #nazev-hry { font-size: 11px; padding: 5px 6px; }
+    #horni-lista { gap: 3px; }
+    #horni-lista .chip { padding: 5px 5px; gap: 3px; }
+}
+/* obtížnost = velikost plochy, ikona mřížky */
+#chip-obtiznost { min-width: 0; }
+.ico-mrizka { width: 18px; height: 18px; }
+
+/* --- stavový řádek: Tahy, Otočení, Čas, Pauza --- */
+#stav-blok {
+    background: #fdf6d8; border: 1px solid #e8dca0; border-radius: 6px; padding: 6px 10px;
+    display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: bold;
+}
+#stav-blok .stav-popis { color: #6b5d24; font-weight: bold; }
+#tahy, #otoceni, #casomira { font-variant-numeric: tabular-nums; font-size: 15px; }
+#stav-blok .mezera { flex: 1; }
+#btn-pauza {
+    display: flex; align-items: center; justify-content: center; width: 30px; height: 26px; padding: 0;
+    border: 1px solid #b5b5b5; border-radius: 6px; background: #f5f5f5; cursor: pointer; flex-shrink: 0;
+}
+#btn-pauza .ico { width: 16px; height: 16px; stroke-width: 3; }
+
+/* --- hrací plocha se zásobníkem --- */
+#deska-obal { display: flex; flex-direction: column; align-items: center; min-height: 0; width: 100%; }
+/* bez min-width: 0 by se dlouhá řada zásobníku ani dlouhý popisek nesmrskly
+   na šířku stránky a lezly by mimo displej */
+#deska-obal > * { min-width: 0; max-width: 100%; }
+/* Rámeček kolem plochy. Na slunci se tmavě šedý rámeček na tmavě šedé
+   stránce slil dohromady a nebylo poznat, kde hrací plocha vůbec začíná.
+   Proto světlý a dvoubodový okraj. POZOR: tloušťka okraje je započítaná
+   v konstantě RAM v game.js - při změně ji uprav taky. (5. 11. 2026) */
+.plocha-ram {
+    position: relative; padding: 8px; background: #585c5a; border-radius: 8px; border: 2px solid #a9b2ae;
+}
+.plocha {
+    position: relative; display: grid; touch-action: none;
+    width: var(--pl-w, 320px); height: var(--pl-h, 320px);
+    background: #223; border-radius: 4px; overflow: hidden;
+}
+/* předloha pod destičkami (tlačítko Předloha) */
+.plocha::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: var(--obrazek); background-size: 100% 100%;
+    opacity: 0; transition: opacity .15s;
+}
+.plocha.predloha::after { opacity: .85; z-index: 5; }
+/* Čáry mezi políčky. Původních 5 % bílé bylo na slunci úplně neviditelné -
+   hráč nepoznal, kam destičku pokládá. Čáry jsou vidět jen na prázdných
+   políčkách (položená destička je překryje), takže obrázku nijak nevadí. */
+.pole { position: relative; background: #2a3444; outline: 1px solid rgba(255,255,255,.34); outline-offset: -1px; min-width: 0; min-height: 0; }
+.pole.cil { background: #4a6a3f; }
+
+/* --- destička --- */
+.d {
+    position: absolute; inset: 0; cursor: grab; touch-action: none;
+    transform: rotate(var(--rot, 0deg));
+    transition: transform .12s ease-out;
+    will-change: transform;
+}
+.d.tahnu { transition: none; cursor: grabbing; z-index: 50; }
+.d.otacim { transition: none; }
+.d-obr {
+    position: absolute; inset: 0; background-color: #fff;
+    background-repeat: no-repeat;
+    background-image: var(--obrazek);
+    background-size: var(--bg-size);
+    background-position: var(--bg-pos);
+}
+.d-zn { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* režimy zobrazení */
+.rezim-obrazek .d-zn { display: none; }
+.rezim-znacky .d-obr { background-image: none !important; }
+.rezim-oboji .d-zn { opacity: .95; }
+/* se značkami je potřeba vidět, kde destička končí */
+.rezim-znacky .d-obr, .rezim-oboji .d-obr { box-shadow: inset 0 0 0 1px rgba(40,60,80,.22); }
+.d.skryta { visibility: hidden; }
+.d.vybrana { outline: 3px solid #3a72a8; outline-offset: -3px; z-index: 3; }
+.slot.vybrany { box-shadow: 0 0 0 3px #3a72a8; }
+
+/* vrstva, ve které letí tažená destička */
+#letec { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 900; }
+#letec .d { filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+
+/* --- zásobník --- */
+.zprava {
+    margin-top: 8px; font-size: 13px; font-weight: bold; color: #f0c260; min-height: 18px;
+    text-align: center; opacity: 0; transition: opacity .2s; line-height: 1.35; width: 100%;
+}
+.zprava.vidim { opacity: 1; }
+.zasobnik-popis { margin: 6px 0 4px; font-size: 12px; color: #cfd3d1; text-align: center; line-height: 1.35; width: 100%; }
+/* Do plochy: okénka se zmenší tak, aby byly vidět VŠECHNY destičky najednou
+   (velikost počítá JS podle volného místa), takže se tu neskroluje. */
+.zasobnik {
+    display: flex; flex-wrap: wrap; gap: var(--mezera-slotu, 4px); justify-content: center; align-content: flex-start;
+    touch-action: none;
+    width: 100%; padding: 8px;
+    background: #fff; border: 1px solid #b5b5b5; border-radius: 8px;
+    min-height: calc(var(--slot) + 18px);
+    overflow: hidden;
+}
+.slot { position: relative; width: var(--slot); height: var(--slot); border-radius: 5px; background: #f1f3f6; flex: 0 0 auto; }
+.zasobnik.cil { background: #eaf5ea; border-color: #8bbd8b; }
+/* prázdný zásobník zůstává vidět - je to cíl, kam se destičky vracejí */
+.zasobnik.prazdny { background: #fafbfc; }
+
+/* Druhý způsob zobrazení zásobníku: jedna dlouhá řada, která se posouvá
+   doprava a zpátky. Na ploše zabere jen jeden pruh. (21. 10. 2026) */
+.zasobnik.rada {
+    flex-wrap: nowrap; justify-content: flex-start;
+    overflow-x: auto; overflow-y: hidden; touch-action: pan-x;
+    scrollbar-width: thin;
+}
+.zasobnik.rada .slot { scroll-snap-align: start; }
+/* Na mobilu se do úzkého táhla netrefíš, proto se řada posouvá i tažením
+   destičky do strany (nahoru = destička se bere). Táhlo zůstává pro myš. */
+.zasobnik.rada::-webkit-scrollbar { height: 8px; }
+.zasobnik.rada::-webkit-scrollbar-thumb { background: #b5b5b5; border-radius: 4px; }
+
+/* --- spodní část --- */
+#spodek { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+#tlacitka-hry, #tlacitka { display: flex; flex-direction: row; gap: 6px; width: 100%; }
+.tlacitko {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 12px; font-size: 14px; font-weight: bold; border-radius: 8px;
+    border: 1px solid #b5b5b5; background: #f5f5f5; color: #333; cursor: pointer; font-family: inherit;
+}
+.tlacitko:active { background: #e6e6e6; }
+.tlacitko:disabled { background: #e4e4e4; border-color: #cbcbcb; color: #a0a0a0; cursor: default; }
+.tlacitko:disabled .ico { stroke: #a9bdd0; }
+.tlacitko.plne { width: 100%; margin-top: 14px; background: #f5f5f5; border-color: #b5b5b5; color: #333; }
+#tlacitka .tlacitko, #tlacitka-hry .tlacitko {
+    flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 12.5px; white-space: nowrap;
+}
+#tlacitka .tlacitko .ico, #tlacitka-hry .tlacitko .ico { width: 18px; height: 18px; }
+#tlacitka .tlacitko.ctverec { flex: 0 0 auto; width: 48px; padding: 7px 0; justify-content: center; }
+#tlacitka .tlacitko[hidden] { display: none; }
+/* Předloha se drží stiskem, ať je poznat, že je právě vidět */
+#btn-predloha.drzim { background: #e7f0f8; border-color: #3a72a8; }
+
+/* --- skupina přepínacích tlačítek Obrázek / Značky / Obojí ---
+   Na výšku se nevejde, tam zůstává jedno tlačítko, které přepíná dokola.
+   Na šířku je naopak skupina a jedno tlačítko zmizí - řada pak má čtyři
+   stejně široké díly: Předloha + tři přepínače. (29. 10. 2026) */
+#prepinac-zobrazeni { display: none; }
+body.na-sirku #btn-zobrazeni { display: none; }
+/* display: contents - obal zmizí a tři tlačítka se stanou přímými díly řady,
+   takže vyjdou přesně stejně široká jako Předloha vedle nich */
+body.na-sirku #prepinac-zobrazeni { display: contents; }
+/* tlačítka ve skupině drží při sobě: přetáhnou mezeru v řadě (6 px) a o další
+   1 px se překryjí okraje, aby mezi nimi byla jen jedna čára */
+#prepinac-zobrazeni .tlacitko { border-radius: 0; margin-left: -7px; }
+#prepinac-zobrazeni .tlacitko:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+#prepinac-zobrazeni .tlacitko:last-child { border-radius: 0 8px 8px 0; }
+#prepinac-zobrazeni .tlacitko.vybrano {
+    position: relative; z-index: 1; background: #e7f0f8; border-color: #3a72a8;
+}
+.prep .ico .zn { fill: #3a72a8; stroke: none; }
+body.na-sirku.nizke #tlacitka .tlacitko, body.na-sirku.nizke #tlacitka-hry .tlacitko {
+    flex-direction: row; gap: 4px; padding: 6px 2px; font-size: 11.5px;
+}
+body.na-sirku.nizke #tlacitka .tlacitko .ico, body.na-sirku.nizke #tlacitka-hry .tlacitko .ico { width: 15px; height: 15px; }
+
+#chip-cela.aktivni { background: #e7f0f8; border-color: #3a72a8; }
+
+/* --- okna --- */
+.overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 10;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.overlay.otevrene { display: flex; }
+.okno {
+    background: #fff; border-radius: 10px; padding: 18px 20px; max-width: 440px; width: 100%;
+    box-shadow: 0 4px 20px rgba(0,0,0,.3); max-height: calc(100% - 8px); overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.okno h2 { margin: 0 0 10px; font-size: 17px; }
+.popisek { font-size: 13.5px; line-height: 1.55; color: #333; margin: 0 0 10px; }
+.popisek.tucne { font-weight: bold; margin-bottom: 6px; }
+.popisek.verze { font-size: 11px; color: #999; margin-top: 8px; }
+.drobne { font-weight: normal; color: #777; font-size: 12px; }
+.radek { margin-bottom: 14px; }
+.radek .popisek:last-child { margin-bottom: 0; }
+
+/* Vysvětlující texty jsou schované pod značkou i u nadpisu, ať okno Nastavení
+   není zbytečně vysoké. Klepnutím na i se text ukáže a zase schová. */
+.nadpis-s-ico { display: flex; align-items: center; gap: 8px; }
+/* nadpis vlevo, volby vpravo vedle něj */
+.radek-vedle { display: flex; align-items: center; gap: 12px; }
+.radek-vedle > .nadpis-s-ico { flex: 0 0 auto; width: 132px; margin: 0; line-height: 1.25; }
+.radek-vedle > .vedle-obsah { flex: 1 1 auto; min-width: 0; }
+.radek-vedle .volby-radek:last-child { margin-bottom: 0; }
+@media (max-width: 380px) {
+    .radek-vedle { gap: 8px; }
+    .radek-vedle > .nadpis-s-ico { width: 104px; font-size: 12.5px; }
+    .volby-popis { min-width: 34px; font-size: 12px; }
+}
+.ico-info {
+    width: 20px; height: 20px; flex: 0 0 auto; padding: 0; cursor: pointer;
+    border: 1px solid #8e949f; border-radius: 50%; background: #f1f2f5; color: #334155;
+    font: bold 13px/1 Roboto, Arial, sans-serif; font-style: italic;
+}
+.ico-info[aria-expanded="true"] { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+.popisek.info { margin: 6px 0 8px; padding: 8px 10px; background: #f3f5f8; border-radius: 6px; font-size: 13px; }
+.popisek.info[hidden] { display: none; }
+
+/* volby velikosti plochy: "Šířka [3][4][6][8]" */
+.volby { display: flex; flex-wrap: wrap; gap: 6px; }
+.volby-radek { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.volby-radek > .volby { flex: 1; min-width: 0; }
+.volby-popis { min-width: 46px; font-size: 13px; color: #555; font-weight: bold; }
+/* Pozor: platí jen pro volby v Nastavení (.volby a .obrazky), ne pro
+   tlačítka „Jdu hrát“ v okně po dohrání, která mají třídu volba taky. */
+.volby .volba, .obrazky .volba {
+    flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: 12.5px; font-weight: bold; border-radius: 8px;
+    border: 1px solid #999; background: #f5f5f5; color: #333; cursor: pointer; font-family: inherit;
+    opacity: .45;
+}
+.volby .volba.aktivni, .obrazky .volba.aktivni { background: #fff; border: 2px solid #1a1a1a; color: #1a1a1a; opacity: 1; }
+
+/* Výběr obrázku: zavřený zabere jeden řádek, po rozkliknutí ukáže náhledy.
+   Vlastní rozbalovátko, protože do obyčejného <select> obrázky nejdou. */
+.vyber-obrazku { position: relative; }
+.vyber-radek { display: flex; gap: 6px; align-items: stretch; }
+.vyber-radek .seznam { flex: 1 1 auto; width: auto; min-width: 0; }
+/* tlačítko Vlastní soubor se složkou: stejně vysoké jako rozbalovátko vedle */
+.btn-vlastni {
+    flex: 0 0 auto; width: 48px; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #b5b5b5; border-radius: 8px; background: #f5f5f5;
+}
+.btn-vlastni .ico { width: 26px; height: 26px; stroke: #1a1a1a; stroke-width: 1.9; }
+.btn-vlastni.aktivni { background: #fff; border: 2px solid #1a1a1a; }
+/* složka místo šrafy v nabídce, dokud hráč žádný soubor nevybral */
+.mini.slozka {
+    background-color: #ededed; background-size: 70%; background-repeat: no-repeat; background-position: center;
+}
+/* velikost koleček v rozích: náhled 2 × 2 destičky v jednom křížení + táhlo */
+.radek-kolecka { display: flex; align-items: center; gap: 12px; }
+.kolecka-nahled {
+    position: relative; flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr;
+    width: 56px; height: 56px; border: 1px solid #999; border-radius: 4px; background: #e9edf2; overflow: hidden;
+}
+.kolecka-nahled .d-zn { position: relative; inset: auto; }
+.kolecka-nahled svg { grid-column: 1 / -1; grid-row: 1 / -1; width: 100%; height: 100%; display: block; }
+#kolecka-velikost { flex: 1 1 auto; min-width: 0; width: 100%; }
+.seznam {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+    font-size: 13.5px; font-family: inherit; font-weight: bold; color: #333;
+    padding: 6px 9px; cursor: pointer;
+    border: 1px solid #b5b5b5; border-radius: 8px; background: #f5f5f5;
+}
+.seznam .sipka { margin-left: auto; color: #5c6b7d; }
+.seznam[aria-expanded="true"] .sipka { transform: rotate(180deg); }
+.mini {
+    width: 52px; height: 39px; flex: 0 0 auto; border-radius: 4px; border: 1px solid #b5b5b5;
+    background-size: cover; background-position: center;
+    background-image: repeating-linear-gradient(45deg, #e6e9ee 0 6px, #f6f7f9 6px 12px);
+}
+/* Nabídka je obyčejný seznam pod sebou: na každém řádku náhled a název. */
+.obrazky {
+    display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding: 5px;
+    border: 1px solid #b5b5b5; border-radius: 8px; background: #fff;
+}
+.obrazky[hidden] { display: none; }
+.obrazky .volba {
+    display: flex; flex-direction: row; align-items: center; gap: 10px; width: 100%;
+    padding: 5px 7px; font-size: 13.5px; text-align: left;
+    border: 1px solid transparent; background: none; opacity: 1; flex: 0 0 auto;
+}
+.obrazky .volba.aktivni { background: #eef4fb; border: 1px solid #3a72a8; }
+.obrazky .volba .mini { width: 40px; height: 30px; }
+/* výběr souboru: vlastní tlačítko stejně vysoké jako ostatní, protože
+   systémové „Vybrat soubor“ se nedá sjednotit se vzhledem webu */
+.radek-soubor { margin-top: 8px; }
+.radek-soubor[hidden] { display: none; }
+.tlacitko.sirsi { width: 100%; padding: 10px 12px; }
+
+/* výřez obrázku - rovnou v okně Nastavení, s mřížkou podle plochy */
+.nahled-obal { margin-top: 10px; text-align: center; }
+.nahled-obal[hidden] { display: none; }
+.vyrez-plocha {
+    position: relative; display: inline-block; line-height: 0; touch-action: none; max-width: 100%;
+    overflow: hidden; border-radius: 6px;
+}
+#vyrez-obr { max-width: 100%; max-height: 36vh; display: block; border-radius: 6px; }
+/* telefon na šířku: okno Nastavení se musí vejít do pár set pixelů výšky */
+@media (max-height: 470px) {
+    #nastaveni-overlay .okno { padding: 10px 14px; }
+    #nastaveni-overlay h2 { font-size: 15px; margin-bottom: 6px; }
+    #nastaveni-overlay .radek { margin-bottom: 8px; }
+    #vyrez-obr { max-height: 26vh; }
+    .mini { width: 40px; height: 30px; }
+    .okno .tlacitko.plne.ok { margin-top: 8px; padding: 7px 24px; }
+}
+.vyrez-ramec {
+    position: absolute; border: 2px solid #fff; border-radius: 2px; cursor: move; touch-action: none;
+    box-shadow: 0 0 0 9999px rgba(15,22,32,.6);
+    background-repeat: repeat; background-position: 0 0;
+}
+.vyrez-ramec.bez-tahu { cursor: default; }
+.radek-posuvnik { margin-top: 10px; }
+.radek-posuvnik[hidden] { display: none; }
+#vyrez-velikost { width: 100%; }
+
+/* OK (a Pravidla) přiměřené velikosti, na střed */
+.okno .tlacitko.plne.ok { width: auto; min-width: 130px; margin: 14px auto 0; padding: 9px 26px; flex-direction: row; }
+.okno a.tlacitko.plne.ok { width: fit-content; text-decoration: none; }
+a.tlacitko.tlacitko-odkaz { text-decoration: none; background: #f5f5f5; border-color: #b5b5b5; color: #333; }
+
+/* nápověda */
+.napoveda-body { margin: 0 0 10px; padding-left: 20px; }
+.napoveda-body li { margin: 0 0 7px; font-size: 14px; line-height: 1.5; }
+.napoveda-body kbd {
+    border: 1px solid #aaa; border-bottom-width: 2px; border-radius: 4px;
+    padding: 0 5px; font-size: 12.5px; background: #f7f7f7; font-family: inherit;
+}
+
+/* pauza */
+.pauza-okno { text-align: center; max-width: 300px; }
+.pauza-okno p { margin: 0; font-size: 14px; color: #333; }
+
+/* okno po složení plochy - jednotná podoba jako v ostatních hrách:
+   nadpis - výsledek - náhled - Obrázek - Jdu hrát - OK */
+#oznameni { z-index: 12; background: rgba(0,0,0,.55); }
+.vyhra-okno { max-width: 440px; text-align: center; padding: 20px 20px 18px; border-radius: 16px; }
+.vyhra-okno h2 { margin: 0 0 4px; font-size: 26px; font-weight: 900; color: #14532d; }
+.vyhra-cas { margin: 0 0 10px; font-size: 15px; color: #334155; }
+.vyhra-cas b { color: #1a1a1a; font-size: 16px; }
+.vyhra-okno .nahled {
+    width: 100%; max-width: 280px; aspect-ratio: var(--nahled-pomer, 1 / 1); margin: 0 auto; border-radius: 8px;
+    background-size: 100% 100%; background-position: center; box-shadow: 0 4px 12px rgba(0,0,0,.2);
+}
+@media (max-height: 640px) {
+    .vyhra-okno { padding: 12px 16px; }
+    .vyhra-okno h2 { font-size: 20px; margin-bottom: 0; }
+    .vyhra-okno .nahled { max-width: min(280px, 34vh); }
+}
+
+/* --- okno po dohrání: hlavička, scéna a řádek akcí ---
+   Na webu tahle pravidla leží ve spolecne/zaver.css, protože jsou stejná
+   ve všech hrách. V samostatné verzi jsou tady, bez výsledkové listiny
+   a bez odznaku (ty potřebovaly přihlášení a databázi). */
+.okno.zaver { width: min(470px, 100%); max-width: 470px; text-align: center; }
+.zaver-hlavicka { display: flex; align-items: center; gap: 12px; text-align: left; margin: 0 0 12px; }
+.zaver-hlavicka-text { min-width: 0; }
+.okno.zaver .zaver-hlavicka h2 { font-size: 21px; font-weight: 900; margin: 0; text-align: left; }
+.zaver-shrnuti { font-size: 14.5px; color: #475569; margin: 2px 0 0; line-height: 1.4; text-align: left; }
+.zaver-shrnuti b { color: #1a1a1a; }
+/* Náhled složeného obrázku. Šířka se odvíjí od výšky okna, aby se okno
+   vešlo celé i s tlačítky na nízkém notebooku. */
+.okno.zaver .zaver-scena { width: min(100%, 38vh * 1.5); margin: 0 auto 14px; }
+.zaver-akce { display: flex; gap: 8px; }
+.zaver-akce .tlacitko { flex: 1; margin: 0; padding: 10px 6px; flex-direction: column; gap: 3px; }
+.zaver-akce .tlacitko b { display: block; font-size: 11.5px; font-weight: normal; opacity: .75; }
+.zaver-akce .tlacitko[hidden] { display: none; }
+@media (max-width: 420px) {
+    .zaver-akce { flex-wrap: wrap; }
+}
+
+/* telefon na šířku - málo výšky, všechno se zhustí */
+body.na-sirku.nizke #stranka { gap: 4px 16px; padding: 6px; }
+body.na-sirku.nizke .chip { padding: 4px 8px; font-size: 11.5px; }
+body.na-sirku.nizke #stav-blok { padding: 3px 8px; font-size: 12px; }
+body.na-sirku.nizke #spodek { gap: 6px; }
+body.na-sirku.nizke .zasobnik-popis { font-size: 11px; margin: 4px 0 3px; }
+body.na-sirku.nizke .zprava { font-size: 12px; margin-top: 5px; }

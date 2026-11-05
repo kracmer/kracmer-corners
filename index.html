@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<!--
+    Kracmer Corners — https://naseherna.cz
+    Copyright (c) 2026 Vladimír Kráčmer
+    Free to use while it stays free for the people who play it, and while the
+    name and the link above stay visible in the running game. Paid use needs
+    an agreement. Full terms: the LICENSE file that came with this code.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kracmer Corners – a picture puzzle with colour-matching corners</title>
+<meta name="description" content="Kracmer Corners: put a picture back together from square tiles so that four matching colours meet at every crossing. Board 4x4 to 8x8, portrait or landscape, or play with a picture of your own.">
+<meta name="theme-color" content="#323533">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="stranka">
+
+    <div id="horni-lista">
+        <span class="kde" id="nazev-hry">Kracmer Corners</span>
+        <button type="button" class="chip" id="chip-obtiznost" aria-label="Board size – open Settings">
+            <svg class="ico ico-mrizka" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+            <span id="text-obtiznosti">4 × 4</span>
+        </button>
+        <a href="rules.html" class="chip" id="chip-pravidla" title="Rules and how to play">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 5c3-1.3 6-1.3 9 .5v14c-3-1.8-6-1.8-9-.5z"/><path d="M21 5c-3-1.3-6-1.3-9 .5v14c3-1.8 6-1.8 9-.5z"/></svg>
+            <span>Rules</span>
+        </a>
+    </div>
+
+    <div id="stav-blok">
+        <span class="stav-popis">Moves</span><span id="tahy">0</span>
+        <span class="stav-popis">Rotations</span><span id="otoceni">0</span>
+        <span class="mezera"></span>
+        <span class="stav-popis">Time</span><span id="casomira">0:00</span>
+        <button type="button" id="btn-pauza" aria-label="Pause" title="Pause (P)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+        </button>
+    </div>
+
+    <div id="deska-obal">
+        <div class="plocha-ram"><div class="plocha rezim-obrazek" id="plocha" aria-label="Board"></div></div>
+        <div class="zprava" id="zprava"></div>
+    </div>
+
+    <div id="zasobnik-blok">
+        <div class="zasobnik-popis" id="zasobnik-popis">Tray – drag the tiles onto the board</div>
+        <div class="zasobnik rezim-obrazek" id="zasobnik"></div>
+    </div>
+
+    <div id="spodek">
+
+        <!-- herní řada: Předloha · Zobrazení · Zásobník -->
+        <div id="tlacitka-hry">
+            <button class="tlacitko" id="btn-predloha">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg><span>Peek</span>
+            </button>
+            <button class="tlacitko" id="btn-zobrazeni">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span>Picture</span>
+            </button>
+
+            <!-- Na šířku (počítač, tablet) se místo jednoho tlačítka, které
+                 zobrazení přepíná dokola, ukazují tři přepínací tlačítka
+                 vedle sebe. Na výšku se nevejdou, tam zůstává jedno tlačítko. -->
+            <div class="prepinac" id="prepinac-zobrazeni" role="group" aria-label="What the tiles show">
+                <button type="button" class="tlacitko prep" data-rezim="obrazek" aria-pressed="true">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M5.5 16.5l3.5-3.5 2.5 2.5 3-3 4 4"/><circle cx="9" cy="8.6" r="1.5"/></svg><span>Picture</span>
+                </button>
+                <button type="button" class="tlacitko prep" data-rezim="znacky" aria-pressed="false">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><g class="zn"><circle cx="4" cy="4" r="2.4"/><circle cx="20" cy="4" r="2.4"/><circle cx="4" cy="20" r="2.4"/><circle cx="20" cy="20" r="2.4"/></g></svg><span>Marks</span>
+                </button>
+                <button type="button" class="tlacitko prep" data-rezim="oboji" aria-pressed="false">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M5.5 16.5l3.5-3.5 2.5 2.5 3-3 4 4"/><circle cx="9" cy="8.6" r="1.5"/><g class="zn"><circle cx="4" cy="4" r="2.4"/><circle cx="20" cy="4" r="2.4"/><circle cx="4" cy="20" r="2.4"/><circle cx="20" cy="20" r="2.4"/></g></svg><span>Both</span>
+                </button>
+            </div>
+
+            <button class="tlacitko" id="btn-zasobnik">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg><span>Grid</span>
+            </button>
+        </div>
+
+        <!-- standardní řada: Nová hra · Nastavení · Nápověda + Celá obrazovka -->
+        <div id="tlacitka">
+            <button class="tlacitko" id="btn-nova-hra">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New game</span>
+            </button>
+            <button class="tlacitko" id="btn-nastaveni">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg><span>Settings</span>
+            </button>
+            <button class="tlacitko" id="btn-napoveda">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span>Help</span>
+            </button>
+            <button type="button" class="tlacitko ctverec" id="chip-cela" hidden aria-label="Full screen" title="Full screen">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- vrstva, ve které letí tažená destička -->
+<div id="letec"></div>
+
+<!-- okno po složení obrázku -->
+<div id="oznameni" class="overlay">
+    <div class="okno vyhra-okno zaver">
+        <div class="zaver-hlavicka">
+            <div class="zaver-hlavicka-text">
+                <h2>Solved!</h2>
+                <p class="zaver-shrnuti" id="oznameni-vysledek"></p>
+            </div>
+        </div>
+
+        <div class="nahled zaver-scena" id="oznameni-nahled"></div>
+
+        <div class="zaver-akce">
+            <button type="button" class="tlacitko" id="btn-oznameni-ok">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Close</span>
+            </button>
+            <button type="button" class="tlacitko" id="btn-vyhra-stejne">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg>
+                <span>Play again<b id="volba-plocha-stejna"></b></span>
+            </button>
+            <button type="button" class="tlacitko hlavni" id="btn-vyhra-vetsi">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M5 19l7-7 7 7M5 12l7-7 7 7"/></svg>
+                <span>Bigger board<b id="volba-plocha-vetsi"></b></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- okno Nastavení -->
+<div id="nastaveni-overlay" class="overlay">
+    <div class="okno">
+        <h2>Settings</h2>
+
+        <!-- Nadpis stojí vlevo vedle voleb, ne nad nimi - okno Nastavení se tím
+             zkrátí o dva řádky a vejde se celé i na malý displej. -->
+        <div class="radek radek-vedle">
+            <span class="popisek tucne nadpis-s-ico">Picture
+                <button type="button" class="ico-info" data-info="napoveda-obrazek" aria-label="What this means">i</button>
+            </span>
+            <div class="vedle-obsah vyber-obrazku">
+                <div class="vyber-radek">
+                    <button type="button" class="seznam" id="v-obrazek-tl" aria-expanded="false">
+                        <span class="mini" id="v-obrazek-mini"></span>
+                        <span id="v-obrazek-nazev">Landscape</span>
+                        <span class="sipka" aria-hidden="true">▾</span>
+                    </button>
+                    <button type="button" class="btn-vlastni" id="btn-vlastni" aria-label="Picture from a file" title="Picture from a file">
+                        <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    </button>
+                </div>
+                <div class="obrazky" id="v-obrazek" hidden></div>
+            </div>
+        </div>
+        <p class="popisek info" id="napoveda-obrazek" hidden></p>
+
+        <div class="radek">
+            <div class="radek-soubor" id="radek-soubor" hidden>
+                <button type="button" class="tlacitko sirsi" id="btn-soubor">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span>Choose a file</span>
+                </button>
+                <input type="file" id="soubor-obrazek" accept="image/*" hidden>
+            </div>
+
+            <div class="nahled-obal" id="nahled-obal">
+                <div class="vyrez-plocha">
+                    <img id="vyrez-obr" alt="">
+                    <div class="vyrez-ramec" id="vyrez-ramec"></div>
+                </div>
+            </div>
+            <div class="radek-posuvnik" id="radek-posuvnik" hidden>
+                <label class="popisek tucne" for="vyrez-velikost">Crop size</label>
+                <input type="range" id="vyrez-velikost" min="20" max="100" value="80">
+            </div>
+        </div>
+
+        <div class="radek radek-vedle">
+            <span class="popisek tucne nadpis-s-ico">Board size
+                <button type="button" class="ico-info" data-info="info-velikost" aria-label="What this means">i</button>
+            </span>
+            <div class="vedle-obsah">
+                <div class="volby-radek"><span class="volby-popis">Width</span><span class="volby" id="v-sirka"></span></div>
+                <div class="volby-radek"><span class="volby-popis">Height</span><span class="volby" id="v-vyska"></span></div>
+            </div>
+        </div>
+        <p class="popisek info" id="info-velikost" hidden>The board does not have to be square. If you pick a picture of your own, the width and height are set to match it and you can change them afterwards.</p>
+
+        <div class="radek">
+            <span class="popisek tucne">Size of the corner marks</span>
+            <div class="radek-kolecka">
+                <span class="kolecka-nahled" id="kolecka-nahled" aria-hidden="true"></span>
+                <input type="range" id="kolecka-velikost" min="15" max="50" value="30" aria-label="Size of the colour marks in the tile corners">
+            </div>
+        </div>
+
+        <button class="tlacitko plne ok" id="btn-nastaveni-ok">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>OK</span>
+        </button>
+    </div>
+</div>
+
+<!-- okno Nápověda -->
+<div id="napoveda-overlay" class="overlay">
+    <div class="okno">
+        <h2>Help</h2>
+        <ul class="napoveda-body">
+            <li><b>The goal:</b> put the picture back together from the tiles. There is only one right answer – the original picture.</li>
+            <li><b>The coloured corners</b> are a hint: wherever four tiles meet, all four must have the same colour at that point. The quarter-circles then add up to one full circle.</li>
+            <li><b>Placing:</b> drag a tile from the tray onto the board, or tap the tile and then tap the square.</li>
+            <li><b>Rotating:</b> tap a tile on the board to turn it 90° clockwise. Hold it instead of tapping and it turns anticlockwise – and keeps turning another 90° every second for as long as you hold.</li>
+            <li><b>Swapping:</b> drop a tile on an occupied square and the tile that was there goes back to wherever the new one came from.</li>
+            <li><b>Peek</b> holds the picture under the tiles for as long as you hold the button.</li>
+            <li><b>Picture / Marks / Both</b> changes what the tiles show. Marks only is the hardest.</li>
+            <li><b>The tray</b> has two shapes in portrait: <b>Grid</b> (every tile visible at once) and <b>Row</b> (one strip with bigger tiles – drag a tile sideways to scroll it, drag upwards to take the tile). In landscape the tray sits on the right and shows everything.</li>
+            <li><b>The clock</b> starts with your first move and stops while you pause or have a window open. <b>Pause:</b> <kbd>space</kbd> or <kbd>P</kbd>.</li>
+            <li><b>Settings during a game:</b> change only the size of the corner marks and the game carries on where you left it. Tiles are dealt again only when you change the board size or the picture.</li>
+        </ul>
+        <a class="tlacitko plne ok tlacitko-odkaz" href="rules.html">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 5c3-1.3 6-1.3 9 .5v14c-3-1.8-6-1.8-9-.5z"/><path d="M21 5c-3-1.3-6-1.3-9 .5v14c3-1.8 6-1.8 9-.5z"/></svg><span>Rules</span>
+        </a>
+        <p class="popisek">Kracmer Corners is a free game by Vladimír Kráčmer.
+            More games at <a href="https://naseherna.cz" target="_blank" rel="noopener">naseherna.cz</a>.</p>
+        <p class="popisek verze" id="verze"></p>
+        <button class="tlacitko plne ok" data-zavrit>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>OK</span>
+        </button>
+    </div>
+</div>
+
+<div id="pauza-overlay" class="overlay">
+    <div class="okno pauza-okno">
+        <h2>Paused</h2>
+        <p>The game is on hold and the clock has stopped. Carry on when you are ready.</p>
+        <button class="tlacitko plne ok" data-zavrit>Resume</button>
+    </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
