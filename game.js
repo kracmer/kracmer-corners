@@ -22,7 +22,7 @@
    sem skoro doslova. Všechny texty pro hráče jsou v tabulce TEXT.
    ======================================================================= */
 
-var VERZE = '1.2 (5 Nov 2026)';
+var VERZE = '1.3 (10 Nov 2026)';
 
 /* ---------- všechny texty, které hráč vidí ----------------------------- */
 var TEXT = {
@@ -1053,10 +1053,41 @@ el.plocha.addEventListener('click', function(ev){
 /* Podpisy destiček: jak který kousek obrázku vypadá ve všech čtyřech
    otočeních. Hra pak neuznává „jsou to ty původní kusy“, ale „obrázek
    vypadá správně“ - jinak by u jednobarevných ploch (nebe, tráva) hráč
-   složil obrázek úplně správně a hra by to neuznala. */
+   složil obrázek úplně správně a hra by to neuznala.
+
+   OPRAVA 10. 11. 2026: podpis se dřív zaokrouhloval na osm stupňů barvy
+   (dat[i]>>5) a porovnával se na přesnou shodu. Dva různé kousky z jedné
+   plochy - a hlavně jeden a tentýž kousek ve čtyřech otočeních - pak
+   vyšly jako stejné, takže hra uznala i špatně otočenou destičku a hru
+   ukončila jako vyhranou. Teď se ukládá plná barva a porovnává se
+   průměrná odchylka: drobný šum fotky projde, skutečně jiný kousek ne. */
+var PODPIS_K = 20;        // jemnost otisku kousku (20 × 20 bodů)
+var PODPIS_PRAH = 10;     // průměrná odchylka barvy ještě brána jako shoda (0-255)
+
+function stejnyPodpis(a,b){
+  if(!a || !b || a.length!==b.length) return false;
+  var soucet=0;
+  for(var i=0;i<a.length;i++) soucet += Math.abs(a[i]-b[i]);
+  return (soucet/a.length) <= PODPIS_PRAH;
+}
+
+/* Sedí barevná kolečka v rozích? Rohy jsou vidět stejně jako obrázek, takže
+   k dohrané hře patří i ony - samotný obrázek nestačí, protože v jednobarevném
+   místě vypadá destička stejně ve všech čtyřech otočeních.
+   Pořadí v d.rohy je [vlevo nahoře, vpravo nahoře, vpravo dole, vlevo dole].
+   Otočení o k × 90° doprava posune roh z levého horního do pravého horního,
+   takže na j-tém rohu políčka leží roh d.rohy[(j - k + 4) % 4]. */
+function rohySedi(d,k,index){
+  if(!d || !d.rohy || !HRA || !HRA.body) return true;
+  var w=HRA.w, b=HRA.body, r=Math.floor(index/w), c=index%w;
+  var ma=[ b[r][c], b[r][c+1], b[r+1][c+1], b[r+1][c] ];
+  for(var j=0;j<4;j++) if(d.rohy[(j-k+4)%4] !== ma[j]) return false;
+  return true;
+}
+
 function pripravPodpisy(){
   HRA.podpisy=null;
-  var w=HRA.w, h=HRA.h, K=16;
+  var w=HRA.w, h=HRA.h, K=PODPIS_K;
   var img=new Image();
   img.onload=function(){
     try{
@@ -1071,9 +1102,10 @@ function pripravPodpisy(){
           x.clearRect(0,0,K,K);
           x.translate(K/2,K/2); x.rotate(o*Math.PI/2); x.translate(-K/2,-K/2);
           x.drawImage(img, c*sirka, r*vyska, sirka, vyska, 0,0,K,K);
-          var dat=x.getImageData(0,0,K,K).data, v=[];
-          for(var i=0;i<dat.length;i+=4){ v.push(dat[i]>>5, dat[i+1]>>5, dat[i+2]>>5); }
-          ctvero.push(v.join(','));
+          var dat=x.getImageData(0,0,K,K).data;
+          var v=new Uint8Array(K*K*3), j=0;
+          for(var i=0;i<dat.length;i+=4){ v[j++]=dat[i]; v[j++]=dat[i+1]; v[j++]=dat[i+2]; }
+          ctvero.push(v);
         }
         tab.push(ctvero);
       }
@@ -1092,7 +1124,7 @@ function posudObrazek(){
     ma=false;
     for(j=0;j<n && !ma;j++){
       if(i===j) continue;
-      for(o=0;o<4;o++) if(t[j][o]===t[i][0]) ma=true;
+      for(o=0;o<4;o++) if(stejnyPodpis(t[j][o], t[i][0])) ma=true;
     }
     if(ma) stejne++;
   }
@@ -1121,10 +1153,13 @@ function zkontroluj(){
     if(!d){ vse=false; break; }
     var k=((Math.round(d.rot/90)%4)+4)%4;
     if(HRA.podpisy){
-      if(HRA.podpisy[d.domov][k] !== HRA.podpisy[i][0]){ vse=false; break; }
+      if(!stejnyPodpis(HRA.podpisy[d.domov][k], HRA.podpisy[i][0])){ vse=false; break; }
     }else{
       if(d.domov!==i || k!==0){ vse=false; break; }
     }
+    // Rohová kolečka musí sedět taky - jinak by v jednobarevném místě obrázku
+    // prošla i špatně otočená destička (oprava 10. 11. 2026).
+    if(!rohySedi(d,k,i)){ vse=false; break; }
   }
   if(!vse){ hlasPrubeh(); return false; }
   HRA.hotovo=true; HRA.bezi=false;
